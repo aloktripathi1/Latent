@@ -53,7 +53,7 @@ export interface VizText {
   text: string;
   color?: string;
   size?: number;
-  anchor?: "start" | "middle" | "end";
+  anchor?: CanvasTextAlign;
 }
 
 export type VizPrimitive =
