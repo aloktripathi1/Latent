@@ -212,6 +212,23 @@ const kmeans: AlgoModule<KMeansData, KMeansParams> = {
     return { points, centroids: [] };
   },
 
+  getInitialViz(data) {
+    return (data.points ?? []).map((p) => ({
+      kind: "point" as const,
+      x: p.x,
+      y: p.y,
+      color: "#4b5563",
+      radius: 4,
+    }));
+  },
+
+  onCanvasClick(data, wx, wy) {
+    return {
+      ...data,
+      points: [...(data.points ?? []), { x: wx, y: wy, cluster: -1 }],
+    };
+  },
+
   *stepGenerator(data, params) {
     const k = Math.max(2, Math.min(8, Number(params.k)));
     const maxIter = Math.max(1, Math.min(30, Number(params.maxIter)));

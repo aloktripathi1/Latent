@@ -100,4 +100,8 @@ export interface AlgoModule<TData = unknown, TParams = Record<string, number | s
   initState: (params: TParams) => TData;
   /** Generator that yields snapshots for each algorithm step */
   stepGenerator: (data: TData, params: TParams) => Generator<AlgoSnapshot, void, unknown>;
+  /** Optional: render viz for the canvas BEFORE Run is pressed (defaults to no-op). */
+  getInitialViz?: (data: TData, params: TParams) => VizPrimitive[];
+  /** Optional: handle a click on the canvas BEFORE Run. Return updated data or null to ignore. */
+  onCanvasClick?: (data: TData, worldX: number, worldY: number, params: TParams) => TData | null;
 }

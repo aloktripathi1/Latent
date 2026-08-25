@@ -77,31 +77,25 @@ export default function AlgoViewer({ algo }: Props) {
     []
   );
 
-  // ── Click-to-add points ───────────────────────────────────────────────────
+  // ── Click on canvas (delegated to the algorithm module) ──────────────────
   const handleCanvasClick = useCallback(
     (wx: number, wy: number) => {
       if (hasRun) return; // don't add points mid-run
-      // K-means specific: add a KMeansPoint
-      setCanvasData((prev: any) => ({
-        ...prev,
-        points: [...(prev.points ?? []), { x: wx, y: wy, cluster: -1 }],
-      }));
+      if (!algo.onCanvasClick) return;
+      const updated = algo.onCanvasClick(canvasData, wx, wy, params);
+      if (updated) setCanvasData(updated);
     },
-    [hasRun]
+    [algo, hasRun, canvasData, params]
   );
 
   // ── Viz primitives ─────────────────────────────────────────────────────────
   const viz = useMemo(() => {
     if (currentSnapshot) return currentSnapshot.viz;
-    // Show raw points before running
-    return (canvasData as any).points?.map((p: any) => ({
-      kind: "point" as const,
-      x: p.x,
-      y: p.y,
-      color: "#4b5563",
-      radius: 4,
-    })) ?? [];
-  }, [currentSnapshot, canvasData]);
+    if (algo.getInitialViz) return algo.getInitialViz(canvasData, params);
+    return [];
+  }, [currentSnapshot, algo, canvasData, params]);
+
+  const handlesClicks = Boolean(algo.onCanvasClick);
 
   return (
     <div className="flex flex-col h-full">
@@ -138,8 +132,9 @@ export default function AlgoViewer({ algo }: Props) {
             width={canvasSize.width}
             height={canvasSize.height}
             className="absolute inset-0 w-full h-full"
+            onCanvasClick={handlesClicks ? handleCanvasClick : undefined}
           />
-          {!hasRun && (
+          {!hasRun && handlesClicks && (
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 text-xs text-neutral-500 bg-neutral-900/80 px-3 py-1.5 rounded-full pointer-events-none">
               <MousePointerClick size={12} />
               Click to add points · then press Run
